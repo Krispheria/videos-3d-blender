@@ -44,3 +44,7 @@ instala contigo. Los pasos están en [references/instalar.md](references/instala
 - Está probada en Windows. En Mac y Linux, la instalación todavía no se ha comprobado.
 - El MCP deja que Claude ejecute código en tu ordenador a través de Blender: guarda antes lo que
   te importe y no abras archivos `.blend` de desconocidos.
+
+## Licencia
+
+[MIT](LICENSE): puedes usarla, cambiarla y compartirla si conservas el aviso de autoría.
