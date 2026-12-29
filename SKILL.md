@@ -1,6 +1,6 @@
 ---
 name: videos-3d-blender
-description: Crea desde cero vídeos cortos en 3D con Blender, el MCP oficial y Claude, con el estilo de los microdramas «Una Navidad agéntica» y «Año Nuevo agéntico» (muñeco de cabeza grande, robots, casa, nieve, luz cálida y fría, cámara siempre en movimiento). Lleva a la persona paso a paso aunque nunca haya abierto Blender - instalar y conectar, contar la historia en planos, construir la escena con formas simples, hoja de contacto, prueba de choques, render rápido, voz, música y subtítulos. Usar cuando se pida un vídeo, microdrama, animación o escena en 3D con Blender, «hazlo en Blender», «como el de Navidad», «quiero empezar con Blender», «conecta Blender con Claude», «instala el MCP de Blender» o arreglar uno ya hecho (atraviesa el sofá, va a tirones, tarda mucho en renderizar).
+description: Crea desde cero vídeos cortos en 3D con Blender, el MCP oficial y Claude, con el estilo de los microdramas «Una Navidad agéntica» y «Año Nuevo agéntico» (muñeco de cabeza grande, robots, casa, nieve, luz cálida y fría, cámara siempre en movimiento). Lleva a la persona paso a paso aunque nunca haya abierto Blender - instalar y conectar, contar la historia en planos, construir la escena con formas simples, hoja de contacto, prueba de choques, render rápido, voz, música, subtítulos, recursos de cine (plano largo de dron, falso susto, transiciones con motivo), estilo dibujo a lápiz y musicales a compás. Usar cuando se pida un vídeo, microdrama, animación o escena en 3D con Blender, «hazlo en Blender», «como el de Navidad», «quiero empezar con Blender», «conecta Blender con Claude», «instala el MCP de Blender», «que parezca dibujado a mano», «hazlo más cinematográfico», «un musical» o arreglar uno ya hecho (atraviesa el sofá, va a tirones, tarda mucho en renderizar).
 ---
 
 # Vídeos 3D con Blender y Claude
@@ -34,10 +34,12 @@ persona ha dicho que no puede contestar, escribir la tabla igual, decidir y segu
 |---|---|---|---|---|
 | A | 0-3 | Teclea solo, de noche | «Todos se habían ido» | se acerca despacio |
 
-- Un plano, una idea, de 2 a 4 segundos. Cuando pasa algo nuevo (alguien entra, alguien reacciona), plano nuevo:
-  «está sola, entra el robot, sonríe» son tres planos, no uno. El primero ya enseña algo raro o emotivo.
+- **Cada plano dura lo que tenga que contar.** Los que presentan un sitio, dejan venir un peligro o una emoción aguantan de 6 a 15
+  segundos sin cortar, con algo nuevo cada 2 o 3. Los golpes y las reacciones, 1 o 2. Un vídeo entero de planos cortos se siente
+  atropellado: alternar. El primero ya enseña algo raro o emotivo.
 - La historia cambia a mitad: solo → acompañado, dentro → fuera, alegre → triste.
 - Cada plano con un encuadre y un movimiento de cámara distintos del anterior.
+- Antes de cerrar la tabla, abrir `references/cine.md`: duración, apertura, suspense, golpes y transiciones.
 - Lo que se oye y lo que se ve se refuerzan: si nombra un objeto, el objeto está en pantalla.
 
 Si la persona no sabe qué contar o cómo pedirlo, usar `references/como-pedirlo.md`.
@@ -53,11 +55,11 @@ uv run --with faster-whisper montar.py palabras voz.mp3 --guion guion.txt
 
 Deja en `palabras.json` el segundo de cada palabra. Pasar siempre `--guion`: el transcriptor se
 equivoca con siglas y nombres («IA» sale «ida») y ese error acabaría en los subtítulos.
-Sin voz, repartir los segundos de la tabla tal cual.
+Sin voz, repartir los segundos de la tabla tal cual. **En un musical, primero la canción:** `references/cine.md`, «Musical hablado».
 
 ## Paso 3. Montar la escena
 
-1. Crear una carpeta para el vídeo y copiar dentro los tres ficheros de `scripts/`.
+1. Crear una carpeta para el vídeo y copiar dentro los ficheros de `scripts/`.
 2. `escena.py` es un ejemplo completo de 12 segundos que funciona. Sacar su hoja (paso 4) para
    comprobar que todo está bien instalado y enseñarle a la persona el estilo.
 3. Cambiar los planos por los de la tabla. Piezas disponibles, medidas y recetas:
@@ -95,14 +97,14 @@ blender -b -noaudio -P escena.py -- hoja            # todos los planos
 blender -b -noaudio -P escena.py -- hoja B,C 6      # solo B y C, 6 imágenes de cada uno
 ```
 
-Deja `hoja.jpg` en menos de un minuto y escribe `AVISO` si un plano está oscuro, es demasiado largo o corta una cara o un
+Deja `hoja.jpg` en menos de un minuto y escribe `AVISO` si un plano está oscuro, pasa más de 3 segundos sin cambiar o corta una cara o un
 robot. Resolver cada aviso (salvo quien está entrando o saliendo) y repetir la hoja hasta que no salga ninguno. Después mirarla ampliada:
 
 - [ ] Se entiende qué pasa sin leer ni oír nada.
 - [ ] La cara se ve, no de perfil, y el gesto es el de ese momento. Los robots también tienen cara.
 - [ ] Nada flota, nada queda cortado sin querer, nada está a oscuras.
 - [ ] El tercio de abajo aguanta los subtítulos sin tapar lo importante.
-- [ ] Dos planos seguidos no se parecen.
+- [ ] Dos planos seguidos no se parecen, y no duran todos lo mismo.
 
 Enseñársela a la persona y preguntar qué cambiaría. Repetir hasta que diga que sí: cambiar aquí
 cuesta segundos; después del render, mucho más.
@@ -149,6 +151,8 @@ blender -b -noaudio -P escena.py -- malos           # solo si «medir» dice que
 Si va lento, por este orden: comprobar que la salida pone `(GPU)`; cerrar otros programas; planos
 tranquilos a 30; menos objetos. No subir las muestras: la limpieza de ruido ya hace ese trabajo.
 
+**Plano dibujado a lápiz** (opcional), después de `final`: `-- trazo A` y `dibujo.py A`. Opciones y cuándo usarlo: `references/cine.md`.
+
 ## Paso 7. Montaje
 
 ```
@@ -186,5 +190,7 @@ aspecto con `--color`, `--fuente` y `--tam`.
 - `references/instalar.md` — instalar y conectar Blender, el MCP oficial y Claude desde cero.
 - `references/como-pedirlo.md` — indicaciones para copiar: primera escena, cambios y microdrama.
 - `references/piezas.md` — catálogo de piezas, posturas, medidas, luces y cámaras.
+- `references/cine.md` — cuánto dura un plano, apertura, suspense, golpes, transiciones, dibujo a mano y musical.
 - `references/voz-y-musica.md` — voz, tiempos, música y derechos.
-- `scripts/estudio.py` — piezas y mandos. `scripts/escena.py` — ejemplo de 12 s. `scripts/montar.py` — montaje.
+- `scripts/estudio.py` — piezas y mandos. `scripts/escena.py` — ejemplo de 12 s. `scripts/montar.py` — voz, compás y montaje.
+- `scripts/dibujo.py` — pasa un plano a lápiz sobre papel.

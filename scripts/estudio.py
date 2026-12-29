@@ -30,6 +30,9 @@ def mezcla(a, b, k):
 def muelle(t, a, frec=3, freno=6):
     """llega a 1 pasándose un poco, como un muelle"""
     x = t - a; return 0. if x <= 0 else 1 - math.exp(-freno * x) * math.cos(2 * PI * frec * x)
+def golpe(t, pulsos, dura=.18):
+    """1 justo en cada golpe de la canción y baja hasta 0: para que algo lata, bote o se encienda a compás"""
+    return max((1 - lim((t - p) / dura) for p in pulsos if p <= t < p + dura), default=0.) ** 2
 def bote(t, a, dur, alto):
     """un salto: altura en el segundo t"""
     k = (t - a) / dur; return 4 * alto * k * (1 - k) if 0 < k < 1 else 0.
@@ -501,6 +504,28 @@ def ocupa(nombre):
 
 # ------------------------------------------------------------------ mandos
 
+def guia(s, ruta):
+    """imagen auxiliar para dibujo.py: rojo y verde = hacia dónde mira cada superficie; azul = qué pieza es"""
+    m = bpy.data.materials.get('guia')
+    if not m:
+        m = _m(bpy.data.materials.new('guia')); m.use_nodes = True; N = m.node_tree; N.nodes.clear(); n = N.nodes.new; une = N.links.new
+        g = n('ShaderNodeNewGeometry'); v = n('ShaderNodeVectorTransform'); v.vector_type = 'NORMAL'; v.convert_from = 'WORLD'; v.convert_to = 'CAMERA'; une(g.outputs['Normal'], v.inputs[0])
+        x = n('ShaderNodeVectorMath'); x.operation = 'MULTIPLY_ADD'; x.inputs[1].default_value = x.inputs[2].default_value = (.5, .5, .5); une(v.outputs[0], x.inputs[0])
+        a = n('ShaderNodeSeparateXYZ'); une(x.outputs[0], a.inputs[0]); o = n('ShaderNodeObjectInfo'); z = n('ShaderNodeMath'); z.operation = 'MULTIPLY'; z.inputs[1].default_value = .618034; une(o.outputs['Object Index'], z.inputs[0])
+        q = n('ShaderNodeMath'); q.operation = 'FRACT'; une(z.outputs[0], q.inputs[0]); c = n('ShaderNodeCombineXYZ'); une(a.outputs[0], c.inputs[0]); une(a.outputs[1], c.inputs[1]); une(q.outputs[0], c.inputs[2])
+        e = n('ShaderNodeEmission'); une(c.outputs[0], e.inputs[0]); une(e.outputs[0], n('ShaderNodeOutputMaterial').inputs[0])
+    ids = {}; de = {o.name: n for n, os_ in GRUPOS.items() for o in os_}      # mismo grupo y mismo material = una sola pieza, sin línea en las juntas
+    for o in s.objects:
+        if o.type == 'MESH': o.pass_index = ids.setdefault((de.get(o.name, o.name), o.active_material.name if o.active_material else ''), len(ids) + 1)
+    vl = s.view_layers[0]; r, c, w = s.render, s.cycles, s.world; antes = (r.image_settings.file_format, c.samples, c.use_denoising, s.view_settings.view_transform, r.filepath)
+    vl.material_override = m; s.world = None; r.image_settings.file_format = 'PNG'; c.samples = 4; c.use_denoising = False; s.view_settings.view_transform = 'Raw'; r.filepath = ruta
+    luces = [o for o in s.objects if o.type == 'LIGHT' and not o.hide_render]
+    for o in luces: o.hide_render = True
+    try: bpy.ops.render.render(write_still=True)
+    finally:
+        for o in luces: o.hide_render = False
+        vl.material_override = None; s.world = w; r.image_settings.file_format, c.samples, c.use_denoising, s.view_settings.view_transform, r.filepath = antes
+
 def cortados():
     """caras y robots que el borde del cuadro parte por la mitad"""
     s = escena_actual(); s.view_layers[0].update(); c = s.camera; inv = c.matrix_world.inverted(); r = s.render; mv = 12 / c.data.lens; mh = mv * r.resolution_x / r.resolution_y; sale = []
@@ -519,6 +544,17 @@ def _brillo(r):
     import numpy as np
     i = bpy.data.images.load(r); a = np.empty(i.size[0] * i.size[1] * 4, np.float32); i.pixels.foreach_get(a); bpy.data.images.remove(i); a = a.reshape(-1, 4)
     return float((a[:, 0] * .3 + a[:, 1] * .59 + a[:, 2] * .11).mean())
+QUIETO = .012; AGUANTA = 3.
+def _quieto(rutas, ts):
+    """primer tramo de más de AGUANTA segundos en que la imagen apenas cambia. Un plano largo es bueno si dentro pasan cosas"""
+    import numpy as np
+    A = []
+    for r in rutas:
+        i = bpy.data.images.load(r); a = np.empty(i.size[0] * i.size[1] * 4, np.float32); i.pixels.foreach_get(a); bpy.data.images.remove(i); A.append(a)
+    desde = 0
+    for k in range(1, len(A)):
+        if float(np.abs(A[k] - A[k - 1]).mean()) > QUIETO: desde = k
+        elif ts[k] - ts[desde] > AGUANTA: return ts[desde], ts[k]
 def _hoja(rutas, salida, columnas=5):
     """junta las imágenes en una sola para verlas de un vistazo"""
     import numpy as np
@@ -531,7 +567,7 @@ def _hoja(rutas, salida, columnas=5):
 
 def rueda(PLANOS, carpeta):
     """PLANOS = [(nombre, funcion, inicio, fin, fps)], seguidos y sin huecos, fps 30 o 60.
-    blender -b -noaudio -P escena.py -- hoja|choques|final|malos [planos separados por comas] [imágenes por plano]"""
+    blender -b -noaudio -P escena.py -- hoja|choques|final|malos|trazo [planos separados por comas] [imágenes por plano]"""
     for (n, _, a, b, f), sig in zip(PLANOS, PLANOS[1:] + [None]):
         if f not in (30, 60) or b <= a or (sig and abs(sig[2] - b) > 1e-6): raise SystemExit(f'plano {n}: revisa inicio, fin y fps (los planos van seguidos y a 30 o 60)')
     arg = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else ['hoja']; modo = arg[0]
@@ -554,7 +590,8 @@ def rueda(PLANOS, carpeta):
                 r = os.path.join(carpeta, 'hoja', f'{n}_{i:02d}.jpg'); dibuja(t, r); hojas.append(r); hechos += 1
                 for q in cortados(): corta.setdefault(q, []).append(f'{t:.1f}')
             for (quien, lado), ss in corta.items(): avisos.append(f'plano {n}: {quien} sale cortado por {lado} en los segundos {", ".join(ss)} (si está entrando o saliendo, no pasa nada)')
-            if b - a > 4.5: avisos.append(f'plano {n}: dura {b - a:.1f} s. Mejor partirlo en dos, con otro encuadre cuando pase algo nuevo')
+            q = _quieto(hojas[-hechos:], ts)
+            if q: avisos.append(f'plano {n}: entre el {q[0]:.1f} y el {q[1]:.1f} no cambia casi nada. Que pase algo ahí (una acción, un dato nuevo, la cámara) o acórtalo')
             L = [_brillo(r) for r in hojas[-hechos:]]
             if sum(L) / len(L) < OSCURO: avisos.append(f'plano {n}: está demasiado oscuro ({sum(L) / len(L):.2f}; el mínimo es {OSCURO}). En un móvil no se verá: sube los vatios de luz()')
         elif modo == 'choques':
@@ -573,6 +610,11 @@ def rueda(PLANOS, carpeta):
                 elif (k - ini) % paso and k != fin - 1: continue
                 if os.path.exists(r): continue      # si se corta, se vuelve a lanzar y sigue por donde iba
                 dibuja(k / FPS, r); hechos += 1
+        elif modo == 'trazo':
+            os.makedirs(os.path.join(carpeta, 'trazos'), exist_ok=True); calidad(s, 720, 1280)
+            for k in range(round(a * FPS), round(b * FPS), 6):      # 10 poses por segundo, las que usa dibujo.py
+                r = os.path.join(carpeta, 'trazos', f'g{k:05d}.png')
+                if not os.path.exists(r): f(k / FPS); guia(s, r); hechos += 1
         else: raise SystemExit(f'modo desconocido: {modo}')
         print(f'PLANO {n}: {hechos} imágenes en {time.time() - T0:.1f} s ({s.cycles.device})', flush=True)
     if hojas: _hoja(hojas, os.path.join(carpeta, 'hoja.jpg')); print('HOJA', os.path.join(carpeta, 'hoja.jpg'))

@@ -1,6 +1,7 @@
 """Del render al vídeo: palabras de la voz, fotogramas intermedios y montaje con música y subtítulos.
 
 uv run --with faster-whisper montar.py palabras voz.mp3 --guion guion.txt -> palabras.json (texto y segundo de cada palabra)
+uv run --with librosa montar.py pulsos cancion.mp3      -> pulsos.json (velocidad, golpes y silencios de la canción)
 uv run --with opencv-python-headless montar.py medir         -> malos.json (los que hay que dibujar de verdad)
 uv run --with opencv-python-headless montar.py video --voz voz.mp3 --musica musica.mp3 --salida video.mp4
 Se ejecuta dentro de la carpeta del proyecto (la de escena.py). Necesita ffmpeg."""
@@ -74,6 +75,22 @@ def palabras(a):
     if a.guion: W = con_guion(W, open(a.guion, encoding='utf-8').read())
     json.dump(W, open('palabras.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0); print(len(W), 'palabras:', ' '.join(w[0] for w in W))
 
+def pulsos(a):
+    """segundo de cada golpe, golpes fuertes (los que más suben) y silencios de la canción"""
+    import librosa, numpy as np
+    x = subprocess.run(['ffmpeg', '-loglevel', 'error', '-nostdin', '-i', a.cancion, '-ac', '1', '-ar', '22050', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    y = np.frombuffer(x, np.float32); o = librosa.onset.onset_strength(y=y, sr=22050); _, b = librosa.beat.beat_track(onset_envelope=o, sr=22050, units='frames'); t = librosa.frames_to_time(b, sr=22050)
+    if len(t) < 4: sys.exit('no se oye un compás claro en esta canción')
+    f = np.array([o[max(0, k - 2):k + 3].max() for k in b]); fuerte = [round(float(s), 3) for s, v in zip(t, f) if v > np.percentile(f, 80)]
+    r = librosa.feature.rms(y=y, frame_length=2048, hop_length=512)[0]; bajo = 20 * np.log10(r + 1e-6) < 20 * np.log10(np.percentile(r, 90) + 1e-6) - 26; S = []; i = None
+    for k, q in enumerate(list(bajo) + [False]):
+        if q and i is None: i = k
+        elif not q and i is not None:
+            if (k - i) * 512 / 22050 > .18: S.append([round(i * 512 / 22050, 2), round(k * 512 / 22050, 2)])
+            i = None
+    d = dict(bpm=round(60 / float(np.median(np.diff(t))), 1), dura=round(len(y) / 22050, 2), pulsos=[round(float(s), 3) for s in t], fuertes=fuerte, silencios=S); json.dump(d, open('pulsos.json', 'w'))
+    print(f"{d['bpm']} pulsos por minuto; {len(t)} golpes, {len(fuerte)} fuertes; silencios: {S}")
+
 def subtitulos(W, color, fuente, tam):
     """de una a tres palabras a la vez, con la que suena en color"""
     G = []; g = []
@@ -124,6 +141,7 @@ def video(a):
 
 p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); s = p.add_subparsers(dest='orden', required=True)
 q = s.add_parser('palabras'); q.add_argument('voz'); q.add_argument('--guion'); q.add_argument('--modelo', default='small'); q.add_argument('--idioma', default='es')
+q = s.add_parser('pulsos'); q.add_argument('cancion')
 q = s.add_parser('medir'); q.add_argument('--limite', type=int, default=220)
 q = s.add_parser('video'); q.add_argument('--voz'); q.add_argument('--musica'); q.add_argument('--salida', default='video.mp4'); q.add_argument('--debajo', type=float, default=12.); q.add_argument('--color', default='#ffc95c')
 q.add_argument('--fuente', default='Arial'); q.add_argument('--tam', type=int, default=84); q.add_argument('--sin-subtitulos', action='store_true')

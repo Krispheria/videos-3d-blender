@@ -36,6 +36,7 @@ instala contigo. Los pasos están en [references/instalar.md](references/instala
 | [references/instalar.md](references/instalar.md) | Instalar y conectar todo desde cero |
 | [references/como-pedirlo.md](references/como-pedirlo.md) | Frases para copiar y pedirle cosas a Claude |
 | [references/piezas.md](references/piezas.md) | Muñecos, robots, muebles, luces y cámaras |
+| [references/cine.md](references/cine.md) | Cuánto dura un plano, suspense, golpes, transiciones, dibujo a lápiz y musicales |
 | [references/voz-y-musica.md](references/voz-y-musica.md) | Voz, música y derechos |
 | [scripts/](scripts/) | Las piezas, un ejemplo de 12 segundos y el montaje |
 
