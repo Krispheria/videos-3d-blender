@@ -33,6 +33,21 @@ Dron creíble en `camara()`: posición y objetivo se mueven con curvas **distint
 `giro` de .02 a .05 en la curva, focal de 24 a 30 y algo cerca del objetivo que pase rozando (una rama, un cable, un semáforo): sin primer término no se nota la velocidad.
 Sembrar vida en la calle, a tres distancias: alguien que barre, un gato, una bici, ropa tendida, palomas que se levantan al pasar.
 
+## Que no parezca plastilina
+
+Formas lisas de un solo color sirven para probar un encuadre, no para el vídeo. Antes de dar por bueno un plano, tres capas de detalle:
+
+- **Personaje:** costuras, puños, cuello y cordones; bolsillos, cremallera, una mochila o unos auriculares; arrugas en codos y rodillas; tela mate y con trama,
+  distinta del cuero y del metal; cejas, orejas y uñas. Una prenda con historia: un parche, una mancha, un calcetín de cada color.
+- **Vehículo:** juntas de puertas, retrovisores, tiradores, faros con fondo, rejilla, matrícula inventada, limpiaparabrisas, llantas con tornillos y dibujo en la goma; asientos
+  y volante detrás del cristal; barro abajo, un arañazo, una pegatina.
+- **Calle:** lo que está porque alguien vive allí. Papeleras llenas, bolsas y cartones, buzones, papeles y hojas por el suelo, carteles medio arrancados, cables,
+  alcantarillas, parches de asfalto, charcos, macetas, bicis atadas, toldos, árboles distintos. Nada alineado ni repetido igual: girar, escalar y ensuciar cada copia.
+- **Vida:** algo se mueve siempre al fondo, aunque nadie lo mire: ropa tendida, un papel que rueda, un gato, un semáforo que cambia.
+
+El detalle se reparte: mucho donde mira el ojo, menos en los bordes, y una zona tranquila para los subtítulos. Repetir objetos como copias enlazadas (misma malla) para que
+el render no se dispare.
+
 ## Puesta en escena en vertical
 
 - **En profundidad, no a lo ancho.** Tres capas: algo delante desenfocado, el personaje en medio, el mundo o la amenaza al fondo.
@@ -81,6 +96,7 @@ Preguntar siempre **qué une** los dos planos. Si no los une nada, corte seco.
 | Barrido de cámara | Los 0,15 s finales de A y los primeros de B giran hacia el mismo lado, a 60 | Energía, seguir una mirada |
 | El sonido entra antes | El audio de B empieza de 0,3 a 0,8 s antes que su imagen | Que el corte no se note |
 | De dibujo a 3D | `dibujo.py … --a3d` | Pasar de recuerdo a presente, o de plan a realidad |
+| Una mano que colorea | Una mano con lápiz recorre la pantalla y por donde pasa la punta el dibujo se vuelve 3D: la máscara sigue a la punta, no al reloj | Que el paso de boceto a real lo haga alguien |
 | Corte en el golpe | Negro y silencio en el fotograma del impacto | Cerrar una escena arriba |
 
 Ninguna repetida en el mismo vídeo, salvo que repetirla sea el chiste.
