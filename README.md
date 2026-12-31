@@ -37,8 +37,10 @@ instala contigo. Los pasos están en [references/instalar.md](references/instala
 | [references/como-pedirlo.md](references/como-pedirlo.md) | Frases para copiar y pedirle cosas a Claude |
 | [references/piezas.md](references/piezas.md) | Muñecos, robots, muebles, luces y cámaras |
 | [references/cine.md](references/cine.md) | Cuánto dura un plano, suspense, golpes, transiciones, dibujo a lápiz y musicales |
+| [references/movimiento.md](references/movimiento.md) | Andar y bailar con peso, sin arrastrar los pies |
 | [references/voz-y-musica.md](references/voz-y-musica.md) | Voz, música y derechos |
 | [scripts/](scripts/) | Las piezas, un ejemplo de 12 segundos y el montaje |
+| [assets/movimiento/](assets/movimiento/) | Capturas de movimiento de la base de datos libre de CMU |
 
 ## Antes de usarla
 

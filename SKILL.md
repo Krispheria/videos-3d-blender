@@ -1,6 +1,6 @@
 ---
 name: videos-3d-blender
-description: Crea desde cero vídeos cortos en 3D con Blender, el MCP oficial y Claude, con el estilo de los microdramas «Una Navidad agéntica» y «Año Nuevo agéntico» (muñeco de cabeza grande, robots, casa, nieve, luz cálida y fría, cámara siempre en movimiento). Lleva a la persona paso a paso aunque nunca haya abierto Blender - instalar y conectar, contar la historia en planos, construir la escena con formas simples, hoja de contacto, prueba de choques, render rápido, voz, música, subtítulos, recursos de cine (plano largo de dron, falso susto, transiciones con motivo), estilo dibujo a lápiz y musicales a compás. Usar cuando se pida un vídeo, microdrama, animación o escena en 3D con Blender, «hazlo en Blender», «como el de Navidad», «quiero empezar con Blender», «conecta Blender con Claude», «instala el MCP de Blender», «que parezca dibujado a mano», «hazlo más cinematográfico», «un musical» o arreglar uno ya hecho (atraviesa el sofá, va a tirones, tarda mucho en renderizar).
+description: Crea desde cero vídeos cortos en 3D con Blender, el MCP oficial y Claude, con el estilo de los microdramas «Una Navidad agéntica» y «Año Nuevo agéntico» (muñeco de cabeza grande, robots, casa, nieve, luz cálida y fría, cámara siempre en movimiento). Lleva a la persona paso a paso aunque nunca haya abierto Blender - instalar y conectar, contar la historia en planos, construir la escena con formas simples, hoja de contacto, prueba de choques, render rápido, voz, música, subtítulos, recursos de cine (plano largo de dron, falso susto, transiciones con motivo), estilo dibujo a lápiz y musicales a compás. Usar cuando se pida un vídeo, microdrama, animación o escena en 3D con Blender, «hazlo en Blender», «como el de Navidad», «quiero empezar con Blender», «conecta Blender con Claude», «instala el MCP de Blender», «que parezca dibujado a mano», «hazlo más cinematográfico», «un musical» o arreglar uno ya hecho (atraviesa el sofá, arrastra los pies, baila mal, va a tirones, tarda mucho en renderizar).
 ---
 
 # Vídeos 3D con Blender y Claude
@@ -132,6 +132,8 @@ en el primer microdrama las piernas iban 9 cm dentro del sofá y se descubrió c
 terminado. No seguir hasta leer `SIN CHOQUES`. Arreglos habituales: bajar el asiento (a la medida
 de la pierna del muñeco, `ASIENTO`), adelantar los pies o separar a los personajes.
 
+**Si alguien anda o baila,** nunca escribir el paso a ojo: `references/movimiento.md`, y medirlo antes del render.
+
 ## Paso 6. Render
 
 ```
@@ -194,3 +196,4 @@ aspecto con `--color`, `--fuente` y `--tam`.
 - `references/voz-y-musica.md` — voz, tiempos, música y derechos.
 - `scripts/estudio.py` — piezas y mandos. `scripts/escena.py` — ejemplo de 12 s. `scripts/montar.py` — voz, compás y montaje.
 - `scripts/dibujo.py` — pasa un plano a lápiz sobre papel.
+- `references/movimiento.md` — andar y bailar con peso, sin arrastrar los pies. `scripts/mueve.py` y `scripts/mide_pasos.py` — pasan capturas reales al muñeco y miden los pasos.

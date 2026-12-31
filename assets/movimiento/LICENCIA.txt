@@ -1,0 +1,5 @@
+82_12.bvh (andar alegre) y 93_03.bvh (charlestón): Carnegie Mellon University Motion Capture Database, mocap.cs.cmu.edu,
+convertidas a BVH por Bruce Hahne (cgspeed). «This dataset of motions is free for all uses», también en productos comerciales.
+CMU pide, si se publican resultados: "The data used in this project was obtained from mocap.cs.cmu.edu.
+The database was created with funding from NSF EIA-0196217."
+Más capturas e índice: github.com/una-dinosauria/cmu-mocap (cmu-mocap-index-text.txt).
